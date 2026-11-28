@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { GlassButton, GlassInput } from "@zakisheriff/liquid-glass";
-import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useSongSearch } from "@/hooks/useSongSearch";
 import { SEARCH_INPUT_ID } from "@/lib/search/constants";
 import { MAX_QUERY_LENGTH } from "@/lib/search/detect";
@@ -30,6 +30,21 @@ export function SongFinder({ headline }: SongFinderProps) {
   const search = useSongSearch();
   const [pickedId, setPickedId] = useState<string | null>(null);
   const messageId = useId();
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // GlassInput's press effect clears the text selection and blocks `selectstart`
+  // on every touch in the field. iOS needs that caret/selection to show its
+  // Paste / Select callout, so a touch on the text itself never reaches it.
+  // Stop those touches here, before they get to the field.
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form) return;
+    const keepNativeEditing = (event: PointerEvent) => {
+      if (event.target instanceof HTMLInputElement) event.stopPropagation();
+    };
+    form.addEventListener("pointerdown", keepNativeEditing, true);
+    return () => form.removeEventListener("pointerdown", keepNativeEditing, true);
+  }, []);
 
   const tracks = search.result?.tracks ?? [];
   // The first recording is open by default; picking another one moves the selection.
@@ -52,7 +67,7 @@ export function SongFinder({ headline }: SongFinderProps) {
           {site.name}
         </h2>
 
-        <form className="search" role="search" onSubmit={handleSubmit} noValidate>
+        <form ref={formRef} className="search" role="search" onSubmit={handleSubmit} noValidate>
           <GlassInput
             id={SEARCH_INPUT_ID}
             className={`field${search.inputError ? " field--error" : ""}`}
