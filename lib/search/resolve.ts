@@ -22,7 +22,7 @@ import {
 import { fetchSpotifyTitle as defaultFetchSpotifyTitle } from "@/lib/spotify/oembed";
 import { resolveSpotifyShortLink } from "@/lib/spotify/short-link";
 import { detectInput, MIN_TEXT_QUERY_LENGTH } from "./detect";
-import { pageSimilarity, relaxedQueries, textSimilarity, trackSimilarity } from "./similarity";
+import { pageSimilarity, relaxedQueries, textSimilarity, tokenize, trackSimilarity } from "./similarity";
 
 export type ResolvedKind = "text" | "isrc" | "spotify-track" | "link-match";
 
@@ -437,8 +437,18 @@ export async function resolveQuery(raw: string, options: ResolveOptions): Promis
       const available = candidates.filter((provider) => provider.isConfigured());
       let failure: MusicError | undefined;
       let answered = false;
-      const similarity = (track: Track) =>
-        Math.max(...wanted.names.map((name) => trackSimilarity(name, track)));
+      const film = wanted.film;
+      const filmWords = film ? tokenize(film) : [];
+      const similarity = (track: Track) => {
+        const named = Math.max(...wanted.names.map((name) => trackSimilarity(name, track)));
+        if (!film) return named;
+        // A promo's music is released as the film's theme. The title must name
+        // the film, so sharing the word "Theme" alone isn't enough.
+        const title = new Set(tokenize(track.title));
+        if (!filmWords.every((word) => title.has(word))) return named;
+        const themed = Math.max(...[`${film} Theme`, `${film} BGM`].map((name) => trackSimilarity(name, track)));
+        return Math.max(named, themed);
+      };
       for (const query of wanted.queries) {
         if (query.length < MIN_TEXT_QUERY_LENGTH) continue;
         for (const provider of available) {

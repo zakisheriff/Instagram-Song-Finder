@@ -64,6 +64,32 @@ const VERSION_WORDS =
 const TRAILING_NOISE =
   /\s+(official|lyrics?|lyrical|video|audio|visuali[sz]er|music video|(video|lyrical|full|audio|title) song|hd|4k)$/i;
 
+/** Film promo videos, whose music is released later as the film's theme or BGM. */
+const PROMO_WORDS =
+  /\b((official|title|first|special|exclusive)\s+)*(glimpse|teaser|trailer|first look|motion poster|promo|title (reveal|card|announcement)|announcement( video)?)\b/gi;
+
+/**
+ * The film a promo video is for, e.g. "Director's Film 'Name' Glimpse" gives
+ * "Film". Returns `null` when the title isn't a promo or no short name is left.
+ */
+function promoFilm(title: string): string | null {
+  if (!title.match(PROMO_WORDS)) return null;
+  // "Film - Bloody Sweet Promo": the film comes before the dash.
+  const dash = title.match(/\s[-–—:]\s/);
+  const film = tidy(
+    (dash ? title.slice(0, dash.index) : title)
+      .replace(/[([][^)\]]*[)\]]/g, " ")
+      // A director's credit: "Name's Film ...".
+      .replace(/^[^'’]*?\S['’]s\s+/, "")
+      // Quoted taglines: 'FIRE', "Rage".
+      .replace(/(^|\s)['‘"“][^'’"”]*['’"”](?=\s|$)/g, " ")
+      .replace(PROMO_WORDS, " ")
+      .replace(/\s[-–—:]\s|\s[-–—:]$|^[-–—:]\s/g, " "),
+  );
+  const words = film.split(" ").filter(Boolean);
+  return film.length >= 2 && words.length <= 4 ? film : null;
+}
+
 export interface LinkSearch {
   /** The song as the link names it. */
   song: string;
@@ -73,6 +99,11 @@ export interface LinkSearch {
   queries: string[];
   /** Names that may be the artist: the uploader and any credits in the title. */
   credits: string[];
+  /**
+   * For a film promo, the film's name. A recording titled with it and named
+   * like "Film Theme" or "Film BGM" is also this song.
+   */
+  film?: string;
 }
 
 const tidy = (text: string) => text.replace(/\s+/g, " ").trim().slice(0, 150);
@@ -83,6 +114,10 @@ const tidy = (text: string) => text.replace(/\s+/g, " ").trim().slice(0, 150);
  * `Song (feat. Guest) [From "Film"]` on an artist's channel becomes "Song Artist".
  */
 export function linkTitleToSearch(service: TitleLinkService, link: LinkTitle): LinkSearch {
+  // Film labels title promos "Film Glimpse | Cast | Composer". Read before the
+  // noise is stripped, since "(Teaser)" counts as noise.
+  const [head, ...credited] = link.title.split(/\s[|｜]\s/);
+  const film = service === "youtube" && credited.length > 0 ? promoFilm(head) : null;
   let title = link.title.replace(VIDEO_NOISE, " ");
   let author = link.author;
   let extras: string[] = [];
@@ -114,10 +149,17 @@ export function linkTitleToSearch(service: TitleLinkService, link: LinkTitle): L
   // Catalogs often list only the main artist, so "Artist - Song" also matches on the song alone.
   const names = dash ? [title, title.slice(dash.index! + dash[0].length)] : [title];
 
+  // A promo's music is released as "Film Theme" or "Film BGM" by the composer
+  // credited after the title, so those are searched for first.
+  if (film) {
+    queries.unshift(`${film} Theme`, ...extras.slice(0, 3).map((credit) => `${film} ${credit}`));
+  }
+
   return {
     song: title,
     names: names.map(tidy).filter(Boolean),
     queries: [...new Set(queries.map(tidy))].filter(Boolean),
     credits: [...new Set([dash ? title.slice(0, dash.index) : "", author, ...extras].map(tidy))].filter(Boolean),
+    ...(film ? { film } : {}),
   };
 }

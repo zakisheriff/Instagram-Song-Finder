@@ -247,6 +247,21 @@ describe("resolveQuery: links from other services", () => {
     expect(result.tracks).toEqual([song]);
   });
 
+  it("finds a film promo's music through the film's theme", async () => {
+    const theme = track({ provider: "deezer", id: "deezer:30", title: 'Rudhra Theme (From "Rudhra")', artists: ["Composer"], album: null });
+    const lookalike = track({ provider: "deezer", id: "deezer:31", title: "Kaadhal Theme", artists: ["Other"], album: "Rudhra Beats" });
+    const reupload = track({ provider: "deezer", id: "deezer:32", title: "Director's Rudhra 'RAGE' Glimpse", artists: ["Fan"], album: null });
+    const searchTracks = vi.fn(async (query: string) => page(query === "Rudhra Theme" ? [lookalike, theme] : [reupload]));
+    const deezer = stubProvider("deezer", { searchTracks });
+    const result = await resolveQuery("https://youtu.be/aaaaaaaaaaa", {
+      providers: [deezer],
+      cache,
+      fetchLinkTitle: async () => ({ title: "Director’s Rudhra 'RAGE' Glimpse | Hero | Composer", author: "Film Studio" }),
+    });
+    expect(searchTracks.mock.calls[0]?.[0]).toBe("Rudhra Theme");
+    expect(result.tracks).toEqual([theme]);
+  });
+
   it("finds a release too new for catalog search through its artist", async () => {
     const song = track({ provider: "deezer", id: "deezer:20", title: 'Aathi Iva Yarraa (From "Scene")', artists: ["Sushin Shyam"] });
     const findInArtistReleases = vi.fn(async () => [song]);
@@ -336,6 +351,25 @@ describe("link titles", () => {
       credits: ["Artist", "SomeChannel", "Extra"],
     });
     expect(linkTitleToSearch("soundcloud", { title: "Flickermood by Forss", author: "Forss" }).queries[0]).toBe("Flickermood Forss");
+  });
+
+  it("reads the film out of a promo title, and only from film-label titles", () => {
+    const promo = (title: string) => linkTitleToSearch("youtube", { title, author: "Studio" });
+    expect(promo("Director’s Rudhra 'RAGE' Glimpse | Hero | Composer")).toMatchObject({
+      film: "Rudhra",
+      queries: [
+        "Rudhra Theme",
+        "Rudhra Hero",
+        "Rudhra Composer",
+        "Director’s Rudhra 'RAGE' Glimpse Studio",
+        "Director’s Rudhra 'RAGE' Glimpse",
+      ],
+    });
+    expect(promo("Rudhra - Official Trailer | Hero | Composer").film).toBe("Rudhra");
+    expect(promo("Rudhra - Bloody Sweet Promo | Hero").film).toBe("Rudhra");
+    expect(promo("Rudhra (Teaser) | Hero").film).toBe("Rudhra");
+    expect(promo("Artist - Song (Official Teaser)").film).toBeUndefined();
+    expect(promo("Song Lyric | Film | Composer").film).toBeUndefined();
   });
 
   it("keeps brackets that name a different version", () => {
