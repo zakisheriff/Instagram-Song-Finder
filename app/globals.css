@@ -33,6 +33,8 @@
   --ease-field: cubic-bezier(0.17, 0.17, 0, 1);
   --panel-width: 650px;
   --tabbar-height: 45px;
+  /* The corners of every card and box, as on The Atom's other sites. */
+  --radius-card: 24px;
   --color-overlay: #000;
 
   color-scheme: light dark;
@@ -466,7 +468,7 @@ select {
   margin-top: 23px;
 }
 
-/* Search field: a GlassInput, 60px tall with a 16px radius. */
+/* Search field: a GlassInput, 60px tall with the card radius. */
 
 .field {
   display: block;
@@ -475,7 +477,7 @@ select {
 .field .lg-input__field.lg-glass {
   height: 60px;
   padding: 0 16px;
-  border-radius: 16px;
+  border-radius: var(--radius-card);
 }
 
 .field .lg-input__field input {
@@ -685,7 +687,7 @@ select {
 
 .result {
   border: 1px solid transparent;
-  border-radius: 16px;
+  border-radius: var(--radius-card);
 }
 
 .result.is-selected {
@@ -699,7 +701,7 @@ select {
   width: 100%;
   min-height: 64px;
   padding: 8px 12px 8px 8px;
-  border-radius: 15px;
+  border-radius: calc(var(--radius-card) - 1px);
   text-align: left;
 }
 
@@ -716,7 +718,7 @@ select {
   justify-content: center;
   width: 48px;
   height: 48px;
-  border-radius: 4px;
+  border-radius: 14px;
   background: var(--color-surface);
   color: var(--color-text-muted);
   overflow: hidden;
@@ -863,7 +865,7 @@ select {
   min-height: 60px;
   padding: 10px 16px;
   border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   text-align: left;
   cursor: copy;
   transition:
@@ -919,7 +921,7 @@ select {
 
 .result__missing {
   padding: 12px 16px;
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   background: var(--color-surface);
 }
 
@@ -945,7 +947,7 @@ select {
 .results__empty,
 .results__error {
   padding: 16px;
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   background: var(--color-surface);
 }
 
@@ -987,7 +989,7 @@ select {
   flex: none;
   width: 48px;
   height: 48px;
-  border-radius: 4px;
+  border-radius: 14px;
 }
 
 .skeleton__lines {
@@ -1138,8 +1140,8 @@ select {
 
 .callout {
   margin-top: 24px;
-  padding: 16px;
-  border-radius: 16px;
+  padding: 20px;
+  border-radius: var(--radius-card);
   background: var(--color-surface);
   color: var(--color-text-on-gray);
   font-size: 14px;
@@ -1158,9 +1160,9 @@ select {
 }
 
 .card {
-  padding: 16px;
+  padding: 20px;
   border: 1px solid var(--color-divider);
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   background: var(--color-bg);
 }
 
@@ -1636,29 +1638,28 @@ select {
   }
 
   /*
-   * A long, low capsule like Instagram's: 56px tall across nearly the full
-   * width, so each tab's selection is a wide oval (about 70 × 46) rather than
-   * a circle.
+   * A long, low capsule like Instagram's: 52px tall across nearly the full
+   * width, so each tab's selection is a wide oval rather than a circle.
    */
   .tabbar {
     position: fixed;
-    left: 10px;
-    right: 10px;
+    left: 16px;
+    right: 16px;
     bottom: calc(8px + env(safe-area-inset-bottom, 0px));
     z-index: 10;
     display: block;
   }
 
   .tabbar .lg-nav {
-    --lg-pad: 5px;
-    --lg-item-h: 46px;
+    --lg-pad: 4px;
+    --lg-item-h: 44px;
     --lg-item-w: 0px;
     width: 100%;
   }
 
   .tabbar .lg-nav__icon {
-    width: 24px;
-    height: 24px;
+    width: 23px;
+    height: 23px;
   }
 }
 
