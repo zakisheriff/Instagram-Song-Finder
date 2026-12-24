@@ -61,7 +61,7 @@ export function ResultItem({
           aria-pressed={playing}
           onClick={onTogglePreview}
         >
-          {playing ? "Pause preview" : "Play preview"}
+          {playing ? "Pause Preview" : "Play Preview"}
         </GlassButton>
         {previewFailed && (
           <p className="preview__caption" role="alert">
@@ -210,7 +210,7 @@ export function ResultItem({
                   rel="noopener noreferrer"
                   onClick={() => onCopy(instagramCode, instagramKey)}
                 >
-                  Copy and open Instagram
+                  Copy and Open Instagram
                 </GlassButton>
 
                 {sourceLink}

@@ -137,7 +137,7 @@ describe("SongFinder", () => {
     const { user, input } = setup();
     await user.type(input, "die with a smile");
 
-    const shortcut = await screen.findByRole("link", { name: "Copy and open Instagram" });
+    const shortcut = await screen.findByRole("link", { name: "Copy and Open Instagram" });
     expect(shortcut).toHaveAttribute("href", "https://www.instagram.com/");
     expect(shortcut).toHaveAttribute("target", "_blank");
     await user.click(shortcut);
@@ -330,13 +330,13 @@ describe("song preview", () => {
     const { user, input } = setup();
     await user.type(input, "die with a smile");
 
-    await user.click(await screen.findByRole("button", { name: "Play preview" }));
+    await user.click(await screen.findByRole("button", { name: "Play Preview" }));
     expect(FakeAudio.last!.src).toBe(CLIP);
     expect(FakeAudio.last!.play).toHaveBeenCalledTimes(1);
 
-    await user.click(await screen.findByRole("button", { name: "Pause preview" }));
+    await user.click(await screen.findByRole("button", { name: "Pause Preview" }));
     expect(FakeAudio.last!.pause).toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: "Play preview" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Play Preview" })).toBeInTheDocument();
   });
 
   it("returns to Play when the clip finishes", async () => {
@@ -344,10 +344,10 @@ describe("song preview", () => {
     mockApi({ body: withClip() });
     const { user, input } = setup();
     await user.type(input, "die with a smile");
-    await user.click(await screen.findByRole("button", { name: "Play preview" }));
-    await screen.findByRole("button", { name: "Pause preview" });
+    await user.click(await screen.findByRole("button", { name: "Play Preview" }));
+    await screen.findByRole("button", { name: "Pause Preview" });
     act(() => FakeAudio.last!.onended?.());
-    expect(screen.getByRole("button", { name: "Play preview" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Play Preview" })).toBeInTheDocument();
   });
 
   it("says so when a clip can't be played", async () => {
@@ -360,9 +360,9 @@ describe("song preview", () => {
     mockApi({ body: withClip() });
     const { user, input } = setup();
     await user.type(input, "die with a smile");
-    await user.click(await screen.findByRole("button", { name: "Play preview" }));
+    await user.click(await screen.findByRole("button", { name: "Play Preview" }));
     expect(await screen.findByText(/preview couldn't be played/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Play preview" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Play Preview" })).toBeInTheDocument();
   });
 
   it("offers no preview button when the catalog has no clip", async () => {
@@ -370,7 +370,7 @@ describe("song preview", () => {
     const { user, input } = setup();
     await user.type(input, "die with a smile");
     await screen.findByRole("button", { name: "Copy for Instagram" });
-    expect(screen.queryByRole("button", { name: "Play preview" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Play Preview" })).not.toBeInTheDocument();
   });
 });
 
