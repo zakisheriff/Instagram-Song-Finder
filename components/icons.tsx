@@ -51,16 +51,6 @@ export const QuestionIcon = ({ active, ...props }: TabIconProps) => (
   </svg>
 );
 
-export const InfoIcon = ({ active, ...props }: TabIconProps) => (
-  <svg {...base(props)}>
-    <circle cx="12" cy="12" r="9.5" fill={active ? "currentColor" : "none"} />
-    <g stroke={active ? "var(--color-bg)" : "currentColor"}>
-      <path d="M12 11v6" />
-      <path d="M12 7.3h.01" strokeWidth={3} />
-    </g>
-  </svg>
-);
-
 export const CheckIcon = (props: IconProps) => (
   <svg {...base(props)}>
     <path d="m4.5 12.5 5 5 10-11" />

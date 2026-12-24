@@ -225,9 +225,9 @@ test("the tab bar highlights the tab for what is on screen", async ({ page }) =>
   await tab("Home").click();
   await expect.poll(activeTabs).toEqual(["Home"]);
 
-  await tab("About").click();
-  await expect(page).toHaveURL(/\/about$/);
-  await expect.poll(activeTabs).toEqual(["About"]);
+  // About is reached from the footer, not from the bar.
+  await expect(tabBar.getByRole("tab")).toHaveCount(4);
+  await expect(tab("About")).toHaveCount(0);
 });
 
 test("the tab bar goes straight to a tapped tab without lighting the ones in between", async ({
@@ -378,7 +378,7 @@ test("primary controls are comfortable tap targets and never overlap", async ({
   for (const control of [
     page.getByRole("button", { name: "Search", exact: true }),
     region.getByRole("button", { name: "Copy for Instagram" }),
-    region.getByRole("link", { name: "Copy and open Instagram" }),
+    region.getByRole("link", { name: "Copy and Open Instagram" }),
     region.getByRole("link", { name: /Open in Spotify/ }),
   ]) {
     const box = await control.boundingBox();

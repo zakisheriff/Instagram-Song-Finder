@@ -1,16 +1,16 @@
 "use client";
 
 import { GlassNav } from "@zakisheriff/liquid-glass";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { HomeIcon, InfoIcon, QuestionIcon, SearchIcon, StepsIcon } from "./icons";
+import { HomeIcon, QuestionIcon, SearchIcon, StepsIcon } from "./icons";
 
 interface MobileTabBarProps {
   /** Id of the search input to focus, when the current page has one. */
   searchInputId?: string;
 }
 
-type Tab = "home" | "search" | "how-it-works" | "faq" | "about";
+type Tab = "home" | "search" | "how-it-works" | "faq";
 type Section = Extract<Tab, "home" | "how-it-works" | "faq">;
 
 /** The bar's tabs, left to right. */
@@ -18,7 +18,6 @@ const TABS: ReadonlyArray<{ tab: Tab; label: string; Icon: typeof HomeIcon }> = 
   { tab: "home", label: "Home", Icon: HomeIcon },
   { tab: "how-it-works", label: "How it works", Icon: StepsIcon },
   { tab: "faq", label: "Frequently asked questions", Icon: QuestionIcon },
-  { tab: "about", label: "About", Icon: InfoIcon },
   { tab: "search", label: "Search for a song", Icon: SearchIcon },
 ];
 
@@ -38,12 +37,11 @@ function currentSection(): Section {
 }
 
 /**
- * Bottom navigation shown on phones, matching the reference's five-slot bar.
+ * Bottom navigation shown on phones, with a tab for each part of the home page.
  * The highlighted tab follows what the visitor is looking at: the section in
- * view on the home page, the search field while it has focus, or the About page.
+ * view on the home page, or the search field while it has focus.
  */
 export function MobileTabBar({ searchInputId }: MobileTabBarProps) {
-  const pathname = usePathname();
   const router = useRouter();
   const onHome = Boolean(searchInputId);
   const [section, setSection] = useState<Section>("home");
@@ -53,9 +51,8 @@ export function MobileTabBar({ searchInputId }: MobileTabBarProps) {
   const [target, setTarget] = useState<Tab | null>(null);
   const release = useRef<() => void>(() => {});
 
-  // Load the other pages ahead of time so tapping a tab opens them at once.
+  // Load the home page ahead of time so tapping a tab elsewhere opens it at once.
   useEffect(() => {
-    router.prefetch("/about");
     router.prefetch("/");
   }, [router]);
 
@@ -93,7 +90,6 @@ export function MobileTabBar({ searchInputId }: MobileTabBarProps) {
 
   let active: Tab | null = null;
   if (onHome) active = searching ? "search" : section;
-  else if (pathname === "/about") active = "about";
   if (target) active = target;
 
   /** Keeps `tab` lit until the scroll it started comes to rest. */
@@ -132,7 +128,7 @@ export function MobileTabBar({ searchInputId }: MobileTabBarProps) {
     if (!onHome) {
       release.current();
       setTarget(tab);
-      router.push(tab === "how-it-works" || tab === "faq" ? `/#${tab}` : tab === "about" ? "/about" : "/");
+      router.push(tab === "how-it-works" || tab === "faq" ? `/#${tab}` : "/");
       return;
     }
     switch (tab) {
@@ -146,11 +142,6 @@ export function MobileTabBar({ searchInputId }: MobileTabBarProps) {
         holdUntilScrollEnds(tab);
         document.getElementById(tab)?.scrollIntoView({ block: "start", behavior: scrollBehavior() });
         history.replaceState(null, "", `#${tab}`);
-        return;
-      case "about":
-        release.current();
-        setTarget(tab);
-        router.push("/about");
         return;
       case "search":
         holdUntilScrollEnds(tab);
