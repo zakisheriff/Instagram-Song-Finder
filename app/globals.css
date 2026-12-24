@@ -595,7 +595,6 @@ select {
   margin-top: 24px;
 }
 
-.search__help,
 .search__download {
   margin-top: 12px;
 }
@@ -1512,8 +1511,7 @@ select {
   .split__divider,
   .hero__logo,
   .demo--hero,
-  .panel__heading,
-  .search__help {
+  .panel__heading {
     display: none;
   }
 
@@ -1694,7 +1692,6 @@ select {
 
 /* Glass buttons fill their column, like the pill buttons they replace. */
 .search__submit.lg-button,
-.search__help.lg-button,
 .search__download.lg-button,
 .result__button.lg-button,
 .results__more.lg-button {
@@ -1709,10 +1706,6 @@ select {
 .search__submit.lg-button[aria-disabled="true"] {
   opacity: 0.4;
   cursor: default;
-}
-
-.search__help.lg-button {
-  margin-top: 12px;
 }
 
 @media (max-width: 875px) {

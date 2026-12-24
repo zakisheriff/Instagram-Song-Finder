@@ -88,10 +88,6 @@ export function SongFinder({ headline }: SongFinderProps) {
             Search
           </GlassButton>
 
-          <GlassButton variant="clear" className="search__help" href="#how-it-works">
-            How does it work?
-          </GlassButton>
-
           {/* Makes way for the results, like the demo below. */}
           {search.status === "idle" && !search.result && <DownloadApp className="search__download" />}
         </form>
