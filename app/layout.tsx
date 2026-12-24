@@ -13,6 +13,14 @@ const figtree = Figtree({
   variable: "--font-figtree",
 });
 
+/**
+ * The glass tab bar draws its lens with WebGL. Without a graphics chip (virtual
+ * machines, page-speed tests) preparing it freezes the page for many seconds,
+ * so WebGL is refused there and the glass falls back to its CSS version.
+ */
+const HARDWARE_WEBGL_ONLY =
+  '(function(P){var get=P.getContext;P.getContext=function(type){var gl=get.apply(this,arguments);if(!gl||!/webgl/.test(type))return gl;var info=gl.getExtension("WEBGL_debug_renderer_info");var name=String(gl.getParameter(info?info.UNMASKED_RENDERER_WEBGL:gl.RENDERER));if(!/swiftshader|llvmpipe|softpipe|software|basic render/i.test(name))return gl;var lose=gl.getExtension("WEBGL_lose_context");if(lose)lose.loseContext();return null}})(HTMLCanvasElement.prototype)';
+
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: site.title, template: `%s – ${site.name} by ${site.publisher.name}` },
@@ -68,6 +76,7 @@ export default function RootLayout({
   return (
     <html lang={site.locale} className={figtree.variable}>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: HARDWARE_WEBGL_ONLY }} />
         <a className="skip-link" href="#main">
           Skip to content
         </a>

@@ -127,3 +127,16 @@ test("shows an empty state when nothing matches", async ({ page, mockSearch }) =
   await searchBox(page).fill("zzqqxxyy");
   await expect(page.getByText("No songs found", { exact: true })).toBeVisible();
 });
+
+test("leaves touches on the text being edited to the browser, so Paste can appear", async ({ page }) => {
+  await searchBox(page).fill("smile");
+  const glassResponse = await searchBox(page).evaluate((input) => {
+    const at = { bubbles: true, cancelable: true, isPrimary: true, pointerId: 1 };
+    input.dispatchEvent(new PointerEvent("pointerdown", { ...at, pointerType: "touch" }));
+    const selectionAllowed = input.dispatchEvent(new Event("selectstart", { bubbles: true, cancelable: true }));
+    const pressed = Boolean(input.closest("[data-pressed]"));
+    window.dispatchEvent(new PointerEvent("pointerup", at));
+    return { selectionAllowed, pressed };
+  });
+  expect(glassResponse).toEqual({ selectionAllowed: true, pressed: false });
+});
