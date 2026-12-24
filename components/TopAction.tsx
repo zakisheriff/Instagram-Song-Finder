@@ -2,6 +2,7 @@
 
 import { usePress, useRefraction } from "@zakisheriff/liquid-glass";
 import { useEffect, useRef, useState } from "react";
+import { afterScroll, announceTravel, onTravel } from "@/lib/scroll";
 import { site } from "@/lib/site";
 
 interface TopActionProps {
@@ -23,18 +24,35 @@ export function TopAction({ searchInputId }: TopActionProps) {
 
   useEffect(() => {
     let frame = 0;
+    // While a tapped button scrolls the page, the pill already has the look it
+    // will need on arrival, so it morphs during the scroll and not after it.
+    let travelling = false;
+    let cancelTravel = () => {};
     const update = () => {
       cancelAnimationFrame(frame);
+      if (travelling) return;
       frame = requestAnimationFrame(() => {
         const hero = document.querySelector(".split");
         setPastHero(hero ? hero.getBoundingClientRect().bottom < PASSED_OFFSET : false);
       });
     };
+    const stopListening = onTravel((toHero) => {
+      cancelTravel();
+      cancelAnimationFrame(frame);
+      travelling = true;
+      setPastHero(!toHero);
+      cancelTravel = afterScroll(() => {
+        travelling = false;
+        update();
+      });
+    });
     update();
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
     return () => {
       cancelAnimationFrame(frame);
+      cancelTravel();
+      stopListening();
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
@@ -62,6 +80,7 @@ export function TopAction({ searchInputId }: TopActionProps) {
   usePress(shell);
 
   function tryNow() {
+    announceTravel(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
     document.getElementById(searchInputId)?.focus({ preventScroll: true });
   }

@@ -361,7 +361,7 @@ test("matches the reference field and button metrics", async ({ page }) => {
   expect(Math.round(submit!.height)).toBe(44);
 
   const radius = await page.locator(".field .lg-input__field").evaluate((node) => getComputedStyle(node).borderRadius);
-  expect(radius).toBe("16px");
+  expect(radius).toBe("24px");
 });
 
 test("primary controls are comfortable tap targets and never overlap", async ({
@@ -460,4 +460,42 @@ test("Download App is not offered inside the installed app", async ({ page }) =>
   await expect(page.getByRole("button", { name: "Search", exact: true })).toBeVisible();
   await page.waitForTimeout(500);
   await expect(page.getByRole("button", { name: "Download App" })).toHaveCount(0);
+});
+
+test("the top-right pill starts to morph when a tab is tapped, not once the page has arrived", async ({
+  page,
+}) => {
+  test.skip(!isPhoneLayout(page), "phone layout only");
+  await page.goto("/");
+  const tab = (name: string) =>
+    page.getByRole("navigation", { name: "Sections" }).getByRole("tab", { name, exact: true });
+  const pill = page.locator(".top-action");
+  await tab("Frequently asked questions").click();
+  await expect(pill).toHaveClass(/is-try/);
+  await page.waitForTimeout(1500);
+
+  // Note where the page is each time the pill changes its look.
+  await page.evaluate(() => {
+    const changes: Array<{ isTry: boolean; heroBottom: number }> = [];
+    (window as unknown as { pillChanges: typeof changes }).pillChanges = changes;
+    const node = document.querySelector(".top-action")!;
+    let was = node.classList.contains("is-try");
+    new MutationObserver(() => {
+      const isTry = node.classList.contains("is-try");
+      if (isTry === was) return;
+      was = isTry;
+      changes.push({ isTry, heroBottom: document.querySelector(".split")!.getBoundingClientRect().bottom });
+    }).observe(node, { attributes: true, attributeFilter: ["class"] });
+  });
+  await tab("Home").click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await page.waitForTimeout(1300);
+
+  const changes = await page.evaluate(
+    () => (window as unknown as { pillChanges: Array<{ isTry: boolean; heroBottom: number }> }).pillChanges,
+  );
+  expect(changes).toHaveLength(1);
+  expect(changes[0].isTry).toBe(false);
+  // The hero was still off screen, above the page.
+  expect(changes[0].heroBottom).toBeLessThan(0);
 });

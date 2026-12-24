@@ -3,6 +3,7 @@
 import { GlassNav } from "@zakisheriff/liquid-glass";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { afterScroll, announceTravel } from "@/lib/scroll";
 import { HomeIcon, QuestionIcon, SearchIcon, StepsIcon } from "./icons";
 
 interface MobileTabBarProps {
@@ -96,19 +97,8 @@ export function MobileTabBar({ searchInputId }: MobileTabBarProps) {
   function holdUntilScrollEnds(tab: Tab) {
     release.current();
     setTarget(tab);
-    let timer = 0;
-    const done = () => {
-      window.clearTimeout(timer);
-      window.removeEventListener("scrollend", done);
-      setTarget(null);
-    };
-    // Browsers without `scrollend`, and taps that need no scroll, fall back to a timer.
-    timer = window.setTimeout(done, 1200);
-    window.addEventListener("scrollend", done);
-    release.current = () => {
-      window.clearTimeout(timer);
-      window.removeEventListener("scrollend", done);
-    };
+    announceTravel(tab === "home" || tab === "search");
+    release.current = afterScroll(() => setTarget(null));
   }
 
   /** Smooth unless the visitor has asked for reduced motion. */
