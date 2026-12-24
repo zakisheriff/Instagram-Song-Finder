@@ -108,8 +108,8 @@ describe("structured data", () => {
 
 describe("answer content", () => {
   it("covers the ten core questions with unique anchors and direct answers", () => {
-    expect(faqEntries).toHaveLength(10);
-    expect(new Set(faqEntries.map((entry) => entry.id)).size).toBe(10);
+    expect(faqEntries).toHaveLength(11);
+    expect(new Set(faqEntries.map((entry) => entry.id)).size).toBe(11);
     for (const entry of faqEntries) {
       expect(entry.question.endsWith("?")).toBe(true);
       expect(entry.answer[0].length).toBeGreaterThan(60);

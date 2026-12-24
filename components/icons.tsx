@@ -81,6 +81,19 @@ export const ExternalIcon = (props: IconProps) => (
   </svg>
 );
 
+export const DownloadIcon = (props: IconProps) => (
+  <svg {...base(props)}>
+    <path d="M12 3.5v12M7 11l5 5 5-5M4.5 20.5h15" />
+  </svg>
+);
+
+/** The iOS share symbol, for the Add to Home Screen steps. */
+export const ShareIcon = (props: IconProps) => (
+  <svg {...base(props)}>
+    <path d="M12 14.5V3M8 6.5 12 3l4 3.5M8 10H6.5A1.5 1.5 0 0 0 5 11.5v8A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8a1.5 1.5 0 0 0-1.5-1.5H16" />
+  </svg>
+);
+
 export const CloseIcon = (props: IconProps) => (
   <svg {...base(props)}>
     <path d="m6 6 12 12M18 6 6 18" />

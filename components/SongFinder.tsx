@@ -9,6 +9,7 @@ import { MAX_QUERY_LENGTH } from "@/lib/search/detect";
 import { site } from "@/lib/site";
 import { FeedbackLinks } from "./FeedbackLinks";
 import { DemoVideo } from "./DemoVideo";
+import { DownloadApp } from "./DownloadApp";
 import { SearchResults } from "./SearchResults";
 import { SiteLockup } from "./SiteLockup";
 import { SiteLogo } from "./SiteLogo";
@@ -91,6 +92,8 @@ export function SongFinder({ headline }: SongFinderProps) {
             How does it work?
           </GlassButton>
 
+          {/* Makes way for the results, like the demo below. */}
+          {search.status === "idle" && !search.result && <DownloadApp className="search__download" />}
         </form>
 
         {/* On phones the demo sits under the search box until there are results to show. */}

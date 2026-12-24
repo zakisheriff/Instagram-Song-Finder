@@ -427,3 +427,37 @@ test("the search field can be reached and used with the keyboard", async ({ page
   await page.keyboard.press("Enter");
   await expect(page.getByRole("region", { name: "Search results" }).getByText("isrc:USUM72409273")).toBeVisible();
 });
+
+test("Download App shows the steps to add the site to the Home Screen", async ({ page }, testInfo) => {
+  test.skip(!["iphone-safari", "android-chrome"].includes(testInfo.project.name), "phones only");
+  await page.goto("/");
+  await page.getByRole("button", { name: "Download App" }).click();
+  const steps = page.getByRole("dialog").or(page.getByRole("alertdialog"));
+  await expect(steps).toContainText("Add to Home Screen");
+  await expect(steps.getByRole("listitem")).toHaveCount(4);
+  await steps.getByRole("button", { name: "OK" }).click();
+  await expect(steps).toBeHidden();
+});
+
+test("Download App asks the browser to install where it can, then goes away", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    const event = Object.assign(new Event("beforeinstallprompt"), {
+      prompt: async () => {
+        document.body.dataset.asked = "yes";
+      },
+    });
+    window.dispatchEvent(event);
+  });
+  await page.getByRole("button", { name: "Download App" }).click();
+  await expect(page.locator("body")).toHaveAttribute("data-asked", "yes");
+  await expect(page.getByRole("alertdialog").or(page.getByRole("dialog"))).toHaveCount(0);
+});
+
+test("Download App is not offered inside the installed app", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Search", exact: true })).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(page.getByRole("button", { name: "Download App" })).toHaveCount(0);
+});

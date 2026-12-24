@@ -595,8 +595,35 @@ select {
   margin-top: 24px;
 }
 
-.search__help {
+.search__help,
+.search__download {
   margin-top: 12px;
+}
+
+/* The steps inside the Add to Home Screen alert. */
+/* Nearly solid, like the glass menus: the steps must stay readable over the page
+   even where the browser does not blur what is behind them. */
+.lg-alert:has(.install-steps) {
+  --lg-panel-fill: var(--lg-menu-fill);
+}
+
+.install-steps {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 0;
+  padding-left: 1.35em;
+  text-align: left;
+  list-style: decimal;
+}
+
+.install-steps b {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.install-steps svg {
+  display: inline;
+  vertical-align: -3px;
 }
 
 .panel__byline {
@@ -1668,6 +1695,7 @@ select {
 /* Glass buttons fill their column, like the pill buttons they replace. */
 .search__submit.lg-button,
 .search__help.lg-button,
+.search__download.lg-button,
 .result__button.lg-button,
 .results__more.lg-button {
   width: 100%;

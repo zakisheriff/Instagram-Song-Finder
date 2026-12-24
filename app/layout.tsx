@@ -21,6 +21,13 @@ const figtree = Figtree({
 const HARDWARE_WEBGL_ONLY =
   '(function(P){var get=P.getContext;P.getContext=function(type){var gl=get.apply(this,arguments);if(!gl||!/webgl/.test(type))return gl;var info=gl.getExtension("WEBGL_debug_renderer_info");var name=String(gl.getParameter(info?info.UNMASKED_RENDERER_WEBGL:gl.RENDERER));if(!/swiftshader|llvmpipe|softpipe|software|basic render/i.test(name))return gl;var lose=gl.getExtension("WEBGL_lose_context");if(lose)lose.loseContext();return null}})(HTMLCanvasElement.prototype)';
 
+/**
+ * Runs before the page's own code, because the browser can offer installing
+ * very early. Used in hooks/useInstallApp.ts.
+ */
+const CATCH_INSTALL_EVENT =
+  'addEventListener("beforeinstallprompt",function(e){window.installEvent=e;dispatchEvent(new Event("installchange"))})';
+
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: site.title, template: `%s – ${site.name} by ${site.publisher.name}` },
@@ -77,6 +84,7 @@ export default function RootLayout({
     <html lang={site.locale} className={figtree.variable}>
       <body>
         <script dangerouslySetInnerHTML={{ __html: HARDWARE_WEBGL_ONLY }} />
+        <script dangerouslySetInnerHTML={{ __html: CATCH_INSTALL_EVENT }} />
         <a className="skip-link" href="#main">
           Skip to content
         </a>
