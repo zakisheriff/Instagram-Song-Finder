@@ -1174,12 +1174,8 @@ select {
 }
 
 .card .card__tag {
-  display: inline-block;
-  margin-top: 8px;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: var(--color-surface);
-  color: var(--color-text-on-gray);
+  margin-top: 4px;
+  color: var(--color-text);
   font-size: 12px;
   font-weight: 600;
   line-height: 16px;
