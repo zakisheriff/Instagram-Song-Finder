@@ -21,7 +21,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default function HomePage() {
   return (
-    <div className="page">
+    <div className="page page--home">
       <JsonLd data={homeGraph()} />
       <TopAction searchInputId={SEARCH_INPUT_ID} />
       <main id="main">

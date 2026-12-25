@@ -1,6 +1,7 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Figtree } from "next/font/google";
+import { MARK_INSTALLED_APP } from "@/lib/app-view";
 import { site } from "@/lib/site";
 import "@zakisheriff/liquid-glass/styles.css";
 import "./globals.css";
@@ -81,8 +82,10 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang={site.locale} className={figtree.variable}>
+    // The first script below adds attributes to <html> before React starts.
+    <html lang={site.locale} className={figtree.variable} suppressHydrationWarning>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: MARK_INSTALLED_APP }} />
         <script dangerouslySetInnerHTML={{ __html: HARDWARE_WEBGL_ONLY }} />
         <script dangerouslySetInnerHTML={{ __html: CATCH_INSTALL_EVENT }} />
         <a className="skip-link" href="#main">

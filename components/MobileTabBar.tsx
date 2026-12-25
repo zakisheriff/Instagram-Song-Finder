@@ -3,6 +3,7 @@
 import { GlassNav } from "@zakisheriff/liquid-glass";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { currentView, setView, viewOfHash, type AppView } from "@/lib/app-view";
 import { afterScroll, announceTravel } from "@/lib/scroll";
 import { HomeIcon, QuestionIcon, SearchIcon, StepsIcon } from "./icons";
 
@@ -29,6 +30,8 @@ const SECTION_IDS: ReadonlyArray<Exclude<Section, "home">> = ["how-it-works", "f
 const ACTIVATION_LINE = 0.4;
 
 function currentSection(): Section {
+  const view = currentView();
+  if (view) return view;
   let current: Section = "home";
   for (const id of SECTION_IDS) {
     const top = document.getElementById(id)?.getBoundingClientRect().top;
@@ -40,7 +43,8 @@ function currentSection(): Section {
 /**
  * Bottom navigation shown on phones, with a tab for each part of the home page.
  * The highlighted tab follows what the visitor is looking at: the section in
- * view on the home page, or the search field while it has focus.
+ * view on the home page, or the search field while it has focus. In the
+ * installed app each tab opens its own page instead (see lib/app-view.ts).
  */
 export function MobileTabBar({ searchInputId }: MobileTabBarProps) {
   const router = useRouter();
@@ -89,6 +93,35 @@ export function MobileTabBar({ searchInputId }: MobileTabBarProps) {
     };
   }, [searchInputId]);
 
+  // Links and the back button switch pages in the installed app too.
+  useEffect(() => {
+    const follow = (url: URL | Location) => {
+      if (!currentView() || url.pathname !== "/" || url.hash === "#main") return;
+      showView(viewOfHash(url.hash));
+    };
+    const onClick = (event: MouseEvent) => {
+      const link = event.target instanceof Element ? event.target.closest("a") : null;
+      if (link && link.origin === window.location.origin && !link.target) follow(new URL(link.href));
+    };
+    const onHistory = () => follow(window.location);
+    // Capture: the page must be showing before the link scrolls to its place on it.
+    document.addEventListener("click", onClick, true);
+    window.addEventListener("popstate", onHistory);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      window.removeEventListener("popstate", onHistory);
+    };
+  }, []);
+
+  /** Installed app only: swaps the page in place, starting from its top. */
+  function showView(view: AppView) {
+    setView(view);
+    setSection(view);
+    // Gives the top-right pill the look it needs there.
+    announceTravel(view === "home");
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
   let active: Tab | null = null;
   if (onHome) active = searching ? "search" : section;
   if (target) active = target;
@@ -115,10 +148,21 @@ export function MobileTabBar({ searchInputId }: MobileTabBarProps) {
 
   function open(tab: Tab) {
     // On another page the tab lights up at once and stays lit while the page loads.
+    const inApp = currentView() !== null;
+    const view = tab === "search" ? "home" : tab;
     if (!onHome) {
+      if (inApp) setView(view);
       release.current();
       setTarget(tab);
       router.push(tab === "how-it-works" || tab === "faq" ? `/#${tab}` : "/");
+      return;
+    }
+    if (inApp) {
+      showView(view);
+      history.replaceState(null, "", view === "home" ? "/" : `#${view}`);
+      const input = document.getElementById(searchInputId!);
+      if (tab === "search") input?.focus({ preventScroll: true });
+      else input?.blur();
       return;
     }
     switch (tab) {

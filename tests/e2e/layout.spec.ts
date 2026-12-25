@@ -500,6 +500,50 @@ test("Download App is not offered inside the installed app", async ({ page }) =>
   await expect(page.getByRole("button", { name: "Download App" })).toHaveCount(0);
 });
 
+test("in the installed app each tab is its own page and there is no demo", async ({ page }) => {
+  test.skip(!isPhoneLayout(page), "phone layout only");
+  await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
+  await page.goto("/");
+  const tab = (name: string) =>
+    page.getByRole("navigation", { name: "Sections" }).getByRole("tab", { name, exact: true });
+  const parts = ["#main > .split", "#how-it-works", "#supported-links", "#faq", "#about", ".page--home .footer"];
+  const showing = async () => {
+    const visible = await Promise.all(parts.map((part) => page.locator(part).isVisible()));
+    return parts.filter((_, index) => visible[index]);
+  };
+
+  await expect.poll(showing).toEqual(["#main > .split"]);
+  await expect(page.locator(".demo--panel")).toBeHidden();
+  const extra = () => page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+  expect(await extra()).toBeLessThanOrEqual(0);
+
+  await tab("How it works").click();
+  await expect.poll(showing).toEqual(["#how-it-works", "#supported-links"]);
+  await expect(tab("How it works")).toHaveAttribute("aria-selected", "true");
+
+  await tab("Frequently asked questions").click();
+  await expect.poll(showing).toEqual(["#faq", "#about", ".page--home .footer"]);
+  await expect(tab("Frequently asked questions")).toHaveAttribute("aria-selected", "true");
+
+  // A reload stays on the same page, and links lead to the right one.
+  await page.reload();
+  await expect.poll(showing).toEqual(["#faq", "#about", ".page--home .footer"]);
+  await page.locator(".footer").getByRole("link", { name: "Supported links" }).click();
+  await expect.poll(showing).toEqual(["#how-it-works", "#supported-links"]);
+  await expect(tab("How it works")).toHaveAttribute("aria-selected", "true");
+
+  await tab("Search for a song").click();
+  await expect.poll(showing).toEqual(["#main > .split"]);
+  await expect(searchBox(page)).toBeFocused();
+  await expect(page.getByRole("link", { name: "Star on GitHub" })).toBeVisible();
+
+  // From another page, the bar opens the page that was tapped.
+  await page.goto("/about");
+  await tab("How it works").click();
+  await expect(page).toHaveURL(/#how-it-works$/);
+  await expect.poll(showing).toEqual(["#how-it-works", "#supported-links"]);
+});
+
 test("the top-right pill starts to morph when a tab is tapped, not once the page has arrived", async ({
   page,
 }) => {

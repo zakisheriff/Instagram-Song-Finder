@@ -1749,6 +1749,34 @@ select {
     width: 23px;
     height: 23px;
   }
+
+  /*
+   * Opened from the Home Screen icon: no demo, and each tab is its own page.
+   * lib/app-view.ts sets these attributes.
+   */
+  [data-app] .page--home :is(.demo--panel, .rule) {
+    display: none;
+  }
+
+  [data-app][data-view="home"] .page--home :is(#how-it-works, #supported-links, #faq, #about, .footer),
+  [data-app][data-view="how-it-works"] .page--home :is(.split, .top-action, #faq, #about, .footer),
+  [data-app][data-view="faq"] .page--home :is(.split, .top-action, #how-it-works, #supported-links) {
+    display: none;
+  }
+
+  /* The home page fits the screen exactly, so there is nothing to scroll until there are results. */
+  [data-app] .page--home {
+    min-height: 0;
+  }
+
+  [data-app] .page--home .content--screen {
+    justify-content: flex-start;
+    min-height: 0;
+  }
+
+  [data-app] .page--home :is(#how-it-works, #faq) {
+    padding-top: calc(32px + env(safe-area-inset-top, 0px));
+  }
 }
 
 @media (max-width: 359px) {
