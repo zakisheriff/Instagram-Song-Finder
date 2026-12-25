@@ -215,7 +215,7 @@ describe("resolveQuery: links from other services", () => {
     const result = await resolveQuery("https://youtu.be/kPa7bsKwL-c?si=1", { providers: [deezer], cache, fetchLinkTitle });
     expect(fetchLinkTitle).toHaveBeenCalledWith("youtube", "https://www.youtube.com/watch?v=kPa7bsKwL-c");
     expect(deezer.searchTracks).toHaveBeenCalledWith("Lady Gaga, Bruno Mars - Die With A Smile", { offset: 0 });
-    expect(result).toMatchObject({ kind: "link-match", notice: "From your YouTube link. Select the correct recording" });
+    expect(result).toMatchObject({ kind: "link-match", notice: "From your YouTube link" });
   });
 
   it("searches a YouTube Music title without the credits that hide the song", async () => {

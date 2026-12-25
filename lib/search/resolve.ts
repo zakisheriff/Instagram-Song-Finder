@@ -478,7 +478,7 @@ export async function resolveQuery(raw: string, options: ResolveOptions): Promis
               tracks: matches,
               nextOffset: null,
               total: matches.length,
-              notice: `From your ${serviceName} link. Select the correct recording`,
+              notice: `From your ${serviceName} link`,
             };
           }
         }
@@ -498,7 +498,7 @@ export async function resolveQuery(raw: string, options: ResolveOptions): Promis
           tracks: fresh.tracks,
           nextOffset: null,
           total: fresh.tracks.length,
-          notice: `From your ${serviceName} link. Select the correct recording`,
+          notice: `From your ${serviceName} link`,
         };
       }
       throw (

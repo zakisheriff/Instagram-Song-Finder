@@ -42,6 +42,15 @@ function statusText(search: SongSearch): string {
   return `Showing ${count} ${noun} from ${search.result.provider.name}.`;
 }
 
+/** The line above the results. Plain searches need none. */
+function noteFor(result: NonNullable<SongSearch["result"]>): string | null {
+  if (result.notice) return result.notice;
+  if (result.approximate) return "No exact match. Showing the closest results";
+  if (result.kind === "text") return null;
+  if (result.kind === "isrc") return `Recordings with ISRC ${result.query}`;
+  return "Exact match for your Spotify link";
+}
+
 export function SearchResults({ search, selectedId, onSelect }: SearchResultsProps) {
   const { state: copyState, copy } = useCopy();
 
@@ -108,6 +117,8 @@ export function SearchResults({ search, selectedId, onSelect }: SearchResultsPro
   const { status, result } = search;
   const tracks = result?.tracks ?? [];
   const loading = status === "loading";
+  const note = result ? noteFor(result) : null;
+  const fromSpotify = result?.provider.id === "spotify";
 
   let copyAnnouncement = "";
   if (copyState) {
@@ -150,21 +161,13 @@ export function SearchResults({ search, selectedId, onSelect }: SearchResultsPro
 
       {status !== "error" && result && tracks.length > 0 && (
         <>
-          <div className="results__status">
-            <span>
-              {result.notice
-                ? result.notice
-                : result.approximate
-                  ? "No exact match. Showing the closest results"
-                : result.kind === "text"
-                  ? "Select the correct recording"
-                : result.kind === "isrc"
-                  ? `Recordings with ISRC ${result.query}`
-                  : "Exact match for your Spotify link"}
-            </span>
-            {/* Spotify's terms ask for attribution wherever its data is shown. */}
-            {result.provider.id === "spotify" && <span>Data from {result.provider.name}</span>}
-          </div>
+          {(note || fromSpotify) && (
+            <div className="results__status">
+              <span>{note}</span>
+              {/* Spotify's terms ask for attribution wherever its data is shown. */}
+              {fromSpotify && <span>Data from {result.provider.name}</span>}
+            </div>
+          )}
 
           <ul className="results__list">
             {tracks.map((track, index) => (
