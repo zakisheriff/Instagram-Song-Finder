@@ -14,6 +14,7 @@ import { SearchIcon } from "./icons";
 import { SearchResults } from "./SearchResults";
 import { SiteLockup } from "./SiteLockup";
 import { SiteLogo } from "./SiteLogo";
+import { UsageLine } from "./UsageLine";
 
 
 /** What the search box accepts. Also its accessible name at every screen size. */
@@ -124,6 +125,7 @@ export function SongFinder({ headline }: SongFinderProps) {
             <SiteLockup />
           </p>
           {headline}
+          <UsageLine />
           <DemoVideo className="demo--hero" />
           <FeedbackLinks className="hero__feedback" />
         </div>

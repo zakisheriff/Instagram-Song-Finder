@@ -85,6 +85,38 @@ test("on desktop the hero fills the first screen and the guide starts below it",
   expect(rule!.y).toBeGreaterThanOrEqual(viewportHeight);
 });
 
+test("the first screen says how many people use the site", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByText("Used by 10K+ people in 100+ countries")).toBeInViewport();
+});
+
+test("pressing the country count lists the countries", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "100+ countries" }).click();
+  const list = page.getByRole("dialog", { name: "Countries and territories" });
+  await expect(list.getByRole("listitem")).toHaveCount(105);
+  await expect(list.getByRole("listitem").first()).toContainText("Sri Lanka");
+
+  // Only the names scroll. The sheet and its glass background stay where they are.
+  const top = async () => (await list.boundingBox())!.y;
+  let before = await top();
+  await expect(async () => {
+    const last = before;
+    before = await top();
+    expect(before).toBeLessThan(page.viewportSize()!.height / 2);
+    expect(Math.abs(before - last)).toBeLessThan(0.1);
+  }).toPass({ intervals: [300] });
+  await list.getByText("Syria").scrollIntoViewIfNeeded();
+  await expect(list.getByText("Syria")).toBeInViewport();
+  await expect(list.getByRole("button", { name: "Done" })).toBeInViewport();
+  expect(await list.evaluate((sheet) => sheet.scrollTop)).toBe(0);
+  expect(Math.abs((await top()) - before)).toBeLessThan(2);
+
+  await list.getByRole("button", { name: "Done" }).click();
+  await expect(list).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "100+ countries" })).toBeFocused();
+});
+
 test("on desktop the logo stays with the hero while the results scroll", async ({ page, mockSearch }) => {
   test.skip(isPhoneLayout(page), "desktop layout only");
   const many = Array.from({ length: 10 }, (_, index) => ({ ...TRACK, id: `spotify:track-${index}`, title: `Song ${index}` }));
