@@ -6,16 +6,10 @@ export function LinksSection() {
       <h2 className="content__title" id="links-title">
         Find music by name or link
       </h2>
-      <p className="content__lead">
-        Type the song name, artist, or both to find the matching recording and its ISRC. Links from
-        the supported music apps below work too.
-      </p>
-
       <ul className="cards">
         {supportedLinks.map((link) => (
           <li className="card" key={link.service}>
             <h3>{link.service}</h3>
-            <p className="card__tag">{link.match}</p>
             <p>{link.detail}</p>
           </li>
         ))}

@@ -8,9 +8,8 @@ export function HowToSection() {
       </h2>
       <ol className="steps">
         {howToSteps.map((step) => (
-          <li key={step.title}>
-            <h3>{step.title}</h3>
-            <p>{step.detail}</p>
+          <li key={step}>
+            <h3>{step}</h3>
           </li>
         ))}
       </ol>

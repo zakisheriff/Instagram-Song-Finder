@@ -1,39 +1,31 @@
 export interface SupportedLink {
   service: string;
-  /** How precisely a link from this service identifies the recording. */
-  match: string;
   detail: string;
 }
 
 export const supportedLinks: SupportedLink[] = [
   {
     service: "Spotify",
-    match: "Exact Recording",
     detail: "Track links, share links and spotify:track: URIs. Tracking parameters are ignored.",
   },
   {
     service: "Deezer",
-    match: "Exact Recording",
     detail: "Any deezer.com track link returns that recording and its ISRC directly.",
   },
   {
     service: "Apple Music",
-    match: "Matched by Title, Artist and Length",
     detail: "Use a song link, or an album link that points at one song.",
   },
   {
     service: "YouTube",
-    match: "Title Search",
     detail: "The video title is cleaned up and searched. You pick the right recording.",
   },
   {
     service: "YouTube Music",
-    match: "Title Search",
     detail: "Works the same way as a YouTube link, including shared links.",
   },
   {
     service: "SoundCloud",
-    match: "Title Search",
     detail: "The track title and uploader are searched. You pick the right recording.",
   },
 ];

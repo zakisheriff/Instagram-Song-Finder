@@ -8,14 +8,6 @@ export function AboutSection() {
       <h2 className="content__title" id="about-title">
         About {site.name}
       </h2>
-      <p className="content__lead">
-        {site.name} is a free song discovery and ISRC lookup tool published by{" "}
-        <a href={site.publisher.url} target="_blank" rel="noopener">
-          {site.publisher.name}
-        </a>
-        . It needs no account and no sign-in, and it accepts song links from Spotify, Apple Music,
-        YouTube, YouTube Music, Deezer and SoundCloud.
-      </p>
       <ul className="cards cards--facts">
         {facts.map((fact) => (
           <li className="card" key={fact.title}>

@@ -1112,6 +1112,7 @@ select {
 .steps li {
   position: relative;
   min-height: 32px;
+  padding-block: 5px;
   padding-left: 48px;
   counter-increment: step;
 }
@@ -1120,7 +1121,7 @@ select {
   content: counter(step);
   position: absolute;
   left: 0;
-  top: -2px;
+  top: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1131,11 +1132,6 @@ select {
   color: var(--color-text-on-gray);
   font-size: 15px;
   font-weight: 600;
-}
-
-.steps p {
-  margin-top: 2px;
-  color: var(--color-text-secondary);
 }
 
 .callout {
@@ -1171,14 +1167,6 @@ select {
   font-size: 14px;
   line-height: 20px;
   color: var(--color-text-secondary);
-}
-
-.card .card__tag {
-  margin-top: 4px;
-  color: var(--color-text);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 16px;
 }
 
 .faq__more {
