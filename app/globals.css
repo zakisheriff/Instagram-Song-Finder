@@ -351,17 +351,13 @@ select {
   min-height: 0;
 }
 
-.countries__done {
+.countries__done.lg-button {
   /* Above the list, whose faded top edge reaches under it. */
   position: relative;
   z-index: 1;
+  flex: none;
   align-self: flex-end;
-  min-height: 44px;
-  margin-top: -8px;
-  padding: 0 4px;
-  color: var(--color-link);
-  font-size: 17px;
-  font-weight: 600;
+  margin: -8px -8px 0 0;
 }
 
 .countries ul {

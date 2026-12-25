@@ -1,6 +1,6 @@
 "use client";
 
-import { GlassSheet } from "@zakisheriff/liquid-glass";
+import { GlassButton, GlassSheet } from "@zakisheriff/liquid-glass";
 import { useRef, useState } from "react";
 import { countries } from "@/lib/content/countries";
 import { site } from "@/lib/site";
@@ -43,9 +43,9 @@ export function UsageLine() {
       </p>
       <GlassSheet open={open} onClose={close} aria-label="Countries and territories">
         <div className="countries">
-          <button type="button" className="countries__done" onClick={close}>
+          <GlassButton type="button" className="countries__done" onClick={close}>
             Done
-          </button>
+          </GlassButton>
           <ul ref={keepDrags} tabIndex={0} aria-label="Countries and territories">
             {countries.map(([code, name]) => (
               <li key={code}>
