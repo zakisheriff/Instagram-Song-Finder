@@ -65,7 +65,7 @@ export const metadata: Metadata = {
     },
   },
   formatDetection: { telephone: false, email: false, address: false },
-  appleWebApp: { capable: true, title: site.shortName, statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: site.name, statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

@@ -26,7 +26,7 @@ const GUIDES: Record<Exclude<InstallWay, "prompt" | null>, Guide> = {
         Tap <b>Install</b> or <b>Add</b>.
       </>,
       <>
-        Open <b>{site.shortName}</b> from your Home Screen.
+        Open <b>{site.name}</b> from your Home Screen.
       </>,
     ],
   },

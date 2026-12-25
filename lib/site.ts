@@ -1,7 +1,6 @@
 /** Single source of truth for names, URLs and descriptions used across the site. */
 export const site = {
   name: "Instagram Song Finder",
-  shortName: "Song Finder",
   url: "https://instagramsongfinder.theatom.lk",
   domain: "instagramsongfinder.theatom.lk",
   title: "Instagram Song Finder by The Atom – Find Songs & Copy ISRC Codes",

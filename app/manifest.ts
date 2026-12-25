@@ -4,7 +4,7 @@ import { site } from "@/lib/site";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: site.name,
-    short_name: site.shortName,
+    short_name: site.name,
     description: site.description,
     id: "/",
     start_url: "/",
