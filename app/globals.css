@@ -1476,6 +1476,14 @@ select {
   text-align: center;
 }
 
+.footer__meta a {
+  font-weight: 600;
+}
+
+.footer__meta a:hover {
+  text-decoration: underline;
+}
+
 /* ---------- Mobile tab bar ---------- */
 
 .tabbar {
@@ -1568,7 +1576,7 @@ select {
     margin: 32px 16px 0;
   }
 
-  /* "by The Atom" on a single line, under the feedback links. */
+  /* The Liquid Glass credit on a single line, under the feedback links. */
   .panel__byline {
     margin-top: 16px;
   }

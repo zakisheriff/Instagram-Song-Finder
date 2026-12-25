@@ -34,6 +34,12 @@ export function SiteFooter() {
         <span>
           © {site.copyrightYear} {site.name} by {site.publisher.name}
         </span>
+        <span>
+          Built with{" "}
+          <a href={site.uiLibrary.url} target="_blank" rel="noopener">
+            {site.uiLibrary.name}
+          </a>
+        </span>
       </p>
     </footer>
   );

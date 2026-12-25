@@ -264,6 +264,7 @@ npm run test:e2e
 - **React 19** — Client components for the interactive search
 - **TypeScript** — Strict mode
 - **Plain CSS** — Design tokens from the reference capture
+- **[Liquid Glass by The Atom](https://liquidglass.theatom.lk)** — Glass buttons, search box and tab bar
 - **Zod** — Input and environment validation
 
 ### Data

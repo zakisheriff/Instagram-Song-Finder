@@ -28,6 +28,13 @@ export const site = {
     name: "The Atom",
     url: "https://www.theatom.lk",
   },
+  /** From Vercel Analytics, rounded. Raise these as the real numbers grow. */
+  usage: { people: "10K+", countries: "100+" },
+  /** The component library behind the glass buttons, search box and tab bar. */
+  uiLibrary: {
+    name: "Liquid Glass by The Atom",
+    url: "https://liquidglass.theatom.lk",
+  },
   disclaimer:
     "Instagram Song Finder is an independent tool by The Atom. It is not affiliated with, endorsed by or sponsored by Instagram, Meta or Spotify.",
 } as const;

@@ -294,7 +294,7 @@ test("the feedback links and the byline sit clear of the demo phone", async ({ p
   expect(links!.y).toBeGreaterThanOrEqual(phone!.y + phone!.height + 10);
 
   const byline = page.locator(".panel__byline");
-  await expect(byline).toHaveText(/^by\s*The Atom$/);
+  await expect(byline).toHaveText(/^Built with\s*Liquid Glass by The Atom$/);
   // One line of text, not two.
   expect((await byline.boundingBox())!.height).toBeLessThan(26);
 });

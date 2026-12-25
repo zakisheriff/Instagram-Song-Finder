@@ -107,9 +107,9 @@ export function SongFinder({ headline }: SongFinderProps) {
         <FeedbackLinks className="panel__feedback" />
 
         <p className="panel__byline">
-          <span>by</span>
-          <a href={site.publisher.url} target="_blank" rel="noopener">
-            {site.publisher.name}
+          <span>Built with</span>
+          <a href={site.uiLibrary.url} target="_blank" rel="noopener">
+            {site.uiLibrary.name}
           </a>
         </p>
       </section>
