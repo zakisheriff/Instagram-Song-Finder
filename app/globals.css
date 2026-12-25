@@ -1792,7 +1792,7 @@ select {
   }
 
   [data-app] .page--home .hero__inner {
-    padding-top: calc(72px + env(safe-area-inset-top, 0px));
+    padding-top: calc(96px + env(safe-area-inset-top, 0px));
   }
 
   [data-app] .page--home .panel {

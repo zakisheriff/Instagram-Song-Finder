@@ -555,6 +555,7 @@ test("in the installed app each tab is its own page and there is no demo", async
 
 test("the installed app's home page fits an iPhone screen, centered, with nothing under the tab bar", async ({
   page,
+  mockSearch,
 }, testInfo) => {
   test.skip(testInfo.project.name !== "iphone-safari", "iPhone only");
   await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
@@ -581,6 +582,18 @@ test("the installed app's home page fits an iPhone screen, centered, with nothin
   const middle = (headline.y + field.y + field.height) / 2;
   // The middle of the space above the tab bar.
   expect(Math.abs(middle - bar.y / 2)).toBeLessThan(30);
+
+  // With results the headline moves up, but keeps clear of the bar at the top.
+  await mockSearch(results([TRACK]));
+  await searchBox(page).fill("die with a smile");
+  const region = page.getByRole("region", { name: "Search results" });
+  await expect(region.getByRole("button", { name: "Copy for Instagram" })).toBeVisible();
+  await expect(region.getByText("Select the correct recording")).toHaveCount(0);
+  await page.waitForTimeout(600);
+  const pill = (await page.locator(".top-action").boundingBox())!;
+  const moved = (await page.locator(".hero__headline").boundingBox())!;
+  expect(moved.y).toBeLessThan(headline.y);
+  expect(moved.y + (await page.evaluate(() => window.scrollY)) - pill.y - pill.height).toBeGreaterThanOrEqual(40);
 });
 
 test("the top-right pill starts to morph when a tab is tapped, not once the page has arrived", async ({
