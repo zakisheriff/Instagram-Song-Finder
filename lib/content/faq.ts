@@ -91,7 +91,7 @@ export const faqEntries: FaqEntry[] = [
     id: "can-i-download-instagram-song-finder-as-an-app",
     question: "Can I download Instagram Song Finder as an app?",
     answer: [
-      "Yes, on Android, iPhone, iPad and computers. Press Download App under the search box. On iPhone and iPad, tap Share, then Add to Home Screen, then Add. It opens from its own icon like any other app, and it needs an internet connection to search.",
+      "Yes, on Android phones, iPhone and iPad. Press Download App under the search box. On iPhone and iPad, tap Share, then Add to Home Screen, then Add. It opens from its own icon like any other app, and it needs an internet connection to search.",
     ],
   },
 ];

@@ -47,24 +47,7 @@ const GUIDES: Record<Exclude<InstallWay, "prompt" | null>, Guide> = {
         Tap <b>Add</b>.
       </>,
       <>
-        Open <b>{site.shortName}</b> from your Home Screen.
-      </>,
-    ],
-  },
-  mac: {
-    title: "Add to Dock",
-    steps: [
-      <>
-        Click <b>File</b> in the menu bar at the top of the screen.
-      </>,
-      <>
-        Click <b>Add to Dock</b>.
-      </>,
-      <>
-        Click <b>Add</b>.
-      </>,
-      <>
-        Open <b>{site.shortName}</b> from your Dock.
+        Open <b>{site.name}</b> from your Home Screen.
       </>,
     ],
   },
@@ -73,7 +56,7 @@ const GUIDES: Record<Exclude<InstallWay, "prompt" | null>, Guide> = {
 /**
  * "Download App" button. It asks the browser to install the site where that is
  * possible and shows the steps where it isn't. Nothing is rendered in the
- * installed app, or in a browser that can't install it.
+ * installed app or on computers.
  */
 export function DownloadApp({ className }: { className?: string }) {
   const way = useInstallWay();

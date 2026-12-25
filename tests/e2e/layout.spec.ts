@@ -477,7 +477,16 @@ test("Download App shows the steps to add the site to the Home Screen", async ({
   await expect(steps).toBeHidden();
 });
 
-test("Download App asks the browser to install where it can, then goes away", async ({ page }) => {
+test("Download App is not offered on computers", async ({ page }, testInfo) => {
+  test.skip(!testInfo.project.name.startsWith("desktop"), "computers only");
+  await page.goto("/");
+  await page.evaluate(() => window.dispatchEvent(new Event("beforeinstallprompt")));
+  await page.waitForTimeout(500);
+  await expect(page.getByRole("button", { name: "Download App" })).toHaveCount(0);
+});
+
+test("Download App asks the browser to install where it can, then goes away", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "android-chrome", "only Android can ask");
   await page.goto("/");
   await page.evaluate(() => {
     const event = Object.assign(new Event("beforeinstallprompt"), {

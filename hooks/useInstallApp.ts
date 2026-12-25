@@ -10,7 +10,7 @@ declare global {
 }
 
 /** "prompt" can ask right away. The others add the app from the browser's own menu. */
-export type InstallWay = "prompt" | "android" | "iphone" | "mac" | null;
+export type InstallWay = "prompt" | "android" | "iphone" | null;
 
 /** True when the site was opened from its icon rather than in a browser tab. */
 function isInstalled(): boolean {
@@ -20,16 +20,13 @@ function isInstalled(): boolean {
   );
 }
 
-/** `null` when the app is already open, or this browser has no way to install it. */
+/** `null` when the app is already open, and on computers: the app is for phones and tablets. */
 export function installWay(): InstallWay {
   if (isInstalled()) return null;
-  if (window.installEvent) return "prompt";
   const agent = navigator.userAgent;
-  if (agent.includes("Android")) return "android";
-  const isMac = agent.includes("Macintosh");
+  if (agent.includes("Android")) return window.installEvent ? "prompt" : "android";
   // iPads say they are Macs, but only iPads have a touch screen.
-  if (/iPhone|iPad/.test(agent) || (isMac && navigator.maxTouchPoints > 1)) return "iphone";
-  if (isMac && agent.includes("Safari/") && !/Chrom|Edg|Firefox/.test(agent)) return "mac";
+  if (/iPhone|iPad/.test(agent) || (agent.includes("Macintosh") && navigator.maxTouchPoints > 1)) return "iphone";
   return null;
 }
 
