@@ -10,6 +10,7 @@ import { site } from "@/lib/site";
 import { FeedbackLinks } from "./FeedbackLinks";
 import { DemoVideo } from "./DemoVideo";
 import { DownloadApp } from "./DownloadApp";
+import { SearchIcon } from "./icons";
 import { SearchResults } from "./SearchResults";
 import { SiteLockup } from "./SiteLockup";
 import { SiteLogo } from "./SiteLogo";
@@ -54,39 +55,41 @@ export function SongFinder({ headline }: SongFinderProps) {
         </h2>
 
         <form className="search" role="search" onSubmit={handleSubmit} noValidate>
-          <GlassInput
-            id={SEARCH_INPUT_ID}
-            className={`field${search.inputError ? " field--error" : ""}`}
-            type="search"
-            name="q"
-            value={search.query}
-            onChange={(event) => search.setQuery(event.target.value)}
-            onClear={search.clear}
-            placeholder="Song name, artist, link or ISRC"
-            maxLength={MAX_QUERY_LENGTH * 4}
-            autoComplete="off"
-            autoCorrect="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            enterKeyHint="search"
-            inputMode="search"
-            aria-label={FIELD_LABEL}
-            aria-invalid={search.inputError ? true : undefined}
-            aria-describedby={messageId}
-          />
+          <div className="search__box">
+            <GlassInput
+              id={SEARCH_INPUT_ID}
+              className={`field${search.inputError ? " field--error" : ""}`}
+              type="search"
+              icon={false}
+              name="q"
+              value={search.query}
+              onChange={(event) => search.setQuery(event.target.value)}
+              onClear={search.clear}
+              placeholder="Song name, artist, link or ISRC"
+              maxLength={MAX_QUERY_LENGTH * 4}
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              enterKeyHint="search"
+              inputMode="search"
+              aria-label={FIELD_LABEL}
+              aria-invalid={search.inputError ? true : undefined}
+              aria-describedby={messageId}
+            />
+            <GlassButton
+              type="submit"
+              variant="filled"
+              className="search__submit"
+              aria-label="Search"
+              aria-disabled={!search.canSubmit}
+              icon={<SearchIcon size={20} />}
+            />
+          </div>
 
           <p className="search__message" id={messageId} role="alert">
             {search.inputError}
           </p>
-
-          <GlassButton
-            type="submit"
-            variant="filled"
-            className="search__submit"
-            aria-disabled={!search.canSubmit}
-          >
-            Search
-          </GlassButton>
 
           {/* Makes way for the results, like the demo below. */}
           {search.status === "idle" && !search.result && <DownloadApp className="search__download" />}

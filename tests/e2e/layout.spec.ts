@@ -358,10 +358,15 @@ test("matches the reference field and button metrics", async ({ page }) => {
   const field = await page.locator(".field .lg-input__field").boundingBox();
   const submit = await page.getByRole("button", { name: "Search", exact: true }).boundingBox();
   expect(Math.round(field!.height)).toBe(60);
+  // The search button is a circle inside the right end of the box.
   expect(Math.round(submit!.height)).toBe(44);
+  expect(Math.round(submit!.width)).toBe(44);
+  expect(submit!.y).toBeGreaterThan(field!.y);
+  expect(submit!.y + submit!.height).toBeLessThan(field!.y + field!.height);
+  expect(Math.round(field!.x + field!.width - submit!.x - submit!.width)).toBe(8);
 
   const radius = await page.locator(".field .lg-input__field").evaluate((node) => getComputedStyle(node).borderRadius);
-  expect(radius).toBe("24px");
+  expect(radius).toBe("30px");
 });
 
 test("primary controls are comfortable tap targets and never overlap", async ({
@@ -382,7 +387,8 @@ test("primary controls are comfortable tap targets and never overlap", async ({
     region.getByRole("link", { name: /Open in Spotify/ }),
   ]) {
     const box = await control.boundingBox();
-    expect(box!.height).toBeGreaterThanOrEqual(44);
+    // Rounded: a button still settling after its animation can measure 43.9999.
+    expect(Math.round(box!.height * 100) / 100).toBeGreaterThanOrEqual(44);
     boxes.push(box!);
   }
   for (let index = 1; index < boxes.length; index += 1) {

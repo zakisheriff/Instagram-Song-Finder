@@ -468,7 +468,7 @@ select {
   margin-top: 23px;
 }
 
-/* Search field: a GlassInput, 60px tall with the card radius. */
+/* Search field: a GlassInput, a 60px tall pill like the buttons. */
 
 .field {
   display: block;
@@ -476,8 +476,9 @@ select {
 
 .field .lg-input__field.lg-glass {
   height: 60px;
-  padding: 0 16px;
-  border-radius: var(--radius-card);
+  /* The right side leaves room for the round search button. */
+  padding: 0 60px 0 20px;
+  border-radius: 30px;
 }
 
 .field .lg-input__field input {
@@ -486,10 +487,9 @@ select {
   text-overflow: ellipsis;
 }
 
+/* A thin outline that hugs the box. */
 .field .lg-input__field:has(:focus-visible) {
-  box-shadow:
-    0 0 0 2px var(--color-bg),
-    0 0 0 4px var(--color-focus);
+  box-shadow: 0 0 0 1px var(--color-focus);
 }
 
 .field--error .lg-input__field.lg-glass {
@@ -593,12 +593,20 @@ select {
   color: #fff;
 }
 
-.search__submit {
-  margin-top: 24px;
+/* A 44px circle inside the right end of the search box, 8px from its edges. */
+.search__box {
+  position: relative;
+}
+
+.search__box .search__submit {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
 }
 
 .search__download {
-  margin-top: 12px;
+  margin-top: 16px;
 }
 
 /* The steps inside the Add to Home Screen alert. */
@@ -1556,11 +1564,6 @@ select {
     margin: 32px 40px 0;
   }
 
-  .search__submit {
-    margin-top: 16px;
-    font-weight: 600;
-  }
-
   .results {
     margin: 32px 16px 0;
   }
@@ -1676,7 +1679,6 @@ select {
 /* ---------- Liquid Glass ---------- */
 
 /* Glass buttons fill their column, like the pill buttons they replace. */
-.search__submit.lg-button,
 .search__download.lg-button,
 .result__button.lg-button,
 .results__more.lg-button {
@@ -1684,17 +1686,10 @@ select {
 }
 
 .search__submit.lg-button {
-  margin-top: 24px;
   --lg-tint: var(--color-blue);
 }
 
 .search__submit.lg-button[aria-disabled="true"] {
   opacity: 0.4;
   cursor: default;
-}
-
-@media (max-width: 875px) {
-  .search__submit.lg-button {
-    margin-top: 16px;
-  }
 }
