@@ -1760,9 +1760,48 @@ select {
     display: none;
   }
 
-  /* The home page fits the screen exactly, so there is nothing to scroll until there are results. */
+  /*
+   * The home page fits the screen exactly, so there is nothing to scroll until
+   * there are results. The room for the tab bar is part of that one screen.
+   */
   [data-app] .page--home {
     min-height: 0;
+  }
+
+  [data-app][data-view="home"] body:has(.page--home) {
+    padding-bottom: 0;
+  }
+
+  [data-app] .page--home .split {
+    min-height: 100vh;
+    min-height: 100svh;
+    /* The bar is 52px tall and sits 8px above the safe area. */
+    padding-bottom: calc(52px + 8px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /*
+   * The headline ends and the search box starts at the middle of the screen,
+   * with the links at the bottom. Results move them up to make room.
+   */
+  [data-app] .page--home .hero {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: flex-end;
+    transition: flex-grow 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  [data-app] .page--home .hero__inner {
+    padding-top: calc(72px + env(safe-area-inset-top, 0px));
+  }
+
+  [data-app] .page--home .panel {
+    flex: 1 1 0;
+    padding-bottom: 14px;
+  }
+
+  [data-app] .page--home .split:has(.results) .hero {
+    flex-grow: 0;
   }
 
   [data-app] .page--home .content--screen {

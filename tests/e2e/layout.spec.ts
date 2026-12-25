@@ -553,6 +553,36 @@ test("in the installed app each tab is its own page and there is no demo", async
   await expect.poll(showing).toEqual(["#how-it-works", "#supported-links"]);
 });
 
+test("the installed app's home page fits an iPhone screen, centered, with nothing under the tab bar", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "iphone-safari", "iPhone only");
+  await page.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
+  // Test browsers have no notch or Home bar, so put in the space a real iPhone reserves for them.
+  await page.route("**/*.css*", async (route) => {
+    const response = await route.fetch();
+    const css = (await response.text())
+      .replace(/env\(safe-area-inset-top\s*(,[^)]*)?\)/g, "59px")
+      .replace(/env\(safe-area-inset-bottom\s*(,[^)]*)?\)/g, "34px");
+    await route.fulfill({ response, body: css });
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  const bar = (await page.locator(".tabbar").boundingBox())!;
+  expect(Math.round(bar.y + bar.height)).toBe(844 - 34 - 8);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(0);
+
+  const credit = (await page.locator(".panel__byline").boundingBox())!;
+  expect(credit.y + credit.height).toBeLessThanOrEqual(bar.y);
+
+  const headline = (await page.locator(".hero__headline").boundingBox())!;
+  const field = (await page.locator(".search__box").boundingBox())!;
+  const middle = (headline.y + field.y + field.height) / 2;
+  // The middle of the space above the tab bar.
+  expect(Math.abs(middle - bar.y / 2)).toBeLessThan(30);
+});
+
 test("the top-right pill starts to morph when a tab is tapped, not once the page has arrived", async ({
   page,
 }) => {
